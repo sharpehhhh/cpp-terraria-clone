@@ -7,7 +7,7 @@
 #include "gameMap.h"
 #include "assetManager.h"
 #include "helpers.h"
-
+#include <raymath.h>
 
 struct GameData
 {
@@ -28,7 +28,18 @@ bool initGame()
 {
 	assetManager.loadAll();
 
-	gameData.gameMap.create(30, 30);
+	gameData.gameMap.create(700, 500);
+
+	/* fps test
+
+	for (int y = 0; y < gameData.gameMap.height; y++)
+	{
+		for (int x = 0; x < gameData.gameMap.width; x++)
+		{
+			gameData.gameMap.getBlockUnSafe(x, y).type = Block::stone;
+		}
+	} 
+	*/
 
 	// shitty world gen
 	for (int y = 0; y < gameData.gameMap.height; y++)
@@ -114,9 +125,24 @@ bool updateGame()
 
 	BeginMode2D(gameData.camera);
 
-	for (int y = 0; y < gameData.gameMap.height; ++y)
+	Vector2 topLeftView = GetScreenToWorld2D({ 0, 0 }, gameData.camera);
+	Vector2 bottomRightView = GetScreenToWorld2D({ (float)GetScreenWidth(), (float)GetScreenHeight() }, gameData.camera);
+
+	int startXView = (int)floorf(topLeftView.x - 1.0f);
+	int endXView = (int)ceilf(bottomRightView.x + 1.0f);
+	int startYView = (int)floorf(topLeftView.y - 1.0f);
+	int endYView = (int)ceilf(bottomRightView.y + 1.0f);
+
+
+	startXView = Clamp(startXView, 0, gameData.gameMap.width - 1);
+	endXView = Clamp(endXView, 0, gameData.gameMap.width - 1);
+
+	startYView = Clamp(startYView, 0, gameData.gameMap.height - 1);
+	endYView = Clamp(endYView, 0, gameData.gameMap.height - 1);
+
+	for (int y = startYView; y <= endYView; ++y)
 	{
-		for (int x = 0; x < gameData.gameMap.width; ++x)
+		for (int x = startXView; x <= endXView; ++x)
 		{
 			auto& block = gameData.gameMap.getBlockUnSafe(x, y);
 
@@ -148,6 +174,8 @@ bool updateGame()
 	);
 
 	EndMode2D();
+
+	DrawFPS(10, 10);
 
 	return true;
 } 
