@@ -60,13 +60,7 @@ struct Block
 		boneBookShelf,
 		bonePlatform,
 		brickBlock,
-
-		BLOCKS_COUNT,
-	};
-
-	enum
-	{
-		dirtWall = 0,
+		dirtWall,
 		stoneWall,
 		woodWall,
 		sandStoneWall,
@@ -85,7 +79,7 @@ struct Block
 		snowBrickWall,
 		boneBrickWall,
 
-		WALLS_COUNT,
+		BLOCKS_COUNT,
 	};
 
 	std::uint16_t type{ 0 };

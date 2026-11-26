@@ -107,19 +107,33 @@ bool updateGame()
 	if (IsMouseButtonDown(MOUSE_BUTTON_LEFT))
 	{
 		auto b = gameData.gameMap.getBlockSafe(blockX, blockY);
+		auto bg = gameData.gameMap.getBackgroundBlockSafe(blockX, blockY);
 		
 		if (b)
 		{
 			*b = {};
 		}
+
+		if (bg)
+		{
+			*bg = {};
+		}
 	}
 	else if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT))
 	{
-		auto b = gameData.gameMap.getBlockSafe(blockX, blockY);
-
-		if (b)
+		if (gameData.selectedBlockType >= Block::dirtWall)
 		{
-			b->type = gameData.selectedBlockType;
+			if (auto bg = gameData.gameMap.getBackgroundBlockSafe(blockX, blockY))
+			{
+				bg->type = gameData.selectedBlockType;
+			}
+		}
+		else
+		{
+			if (auto b = gameData.gameMap.getBlockSafe(blockX, blockY))
+			{
+				b->type = gameData.selectedBlockType;
+			}
 		}
 	}
 
@@ -145,7 +159,17 @@ bool updateGame()
 		for (int x = startXView; x <= endXView; ++x)
 		{
 			auto& block = gameData.gameMap.getBlockUnSafe(x, y);
-	
+			auto& backgroundBlock = gameData.gameMap.getBackgroundBlockUnSafe(x, y);
+			
+			if (backgroundBlock.type >= Block::dirtWall)
+			{
+				DrawTexturePro(assetManager.backgroundTextures, 
+					getTextureAtlas(backgroundBlock.type, 0, 32, 32), // source
+					{ (float)x, (float)y, 1, 1 },	// destination
+					{0, 0},						// origin (coordinates)
+					0.0f,						// rotation
+					WHITE);						// tint
+			}
 #pragma region tree texture selection
 			if (block.type == Block::woodLog)
 			{
@@ -213,6 +237,7 @@ bool updateGame()
 					WHITE);						// tint
 			}
 #pragma endregion
+
 			else if (block.type != Block::air)
 			{
 				DrawTexturePro(assetManager.textures, 
