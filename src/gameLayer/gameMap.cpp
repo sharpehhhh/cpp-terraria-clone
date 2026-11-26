@@ -5,6 +5,7 @@ void GameMap::create(int width, int height)
 {
 	*this = {}; //resets all the data
 	mapData.resize(width * height);
+	backgroundMapData.resize(width * height);
 
 	this->width = width;
 	this->height = height;
@@ -12,6 +13,11 @@ void GameMap::create(int width, int height)
 	for (auto& e : mapData) 
 	{
 		e = {}; // clear block data
+	}
+
+	for (auto& e : backgroundMapData)
+	{
+		e = {}; // clear background data
 	}
 }
 
@@ -35,6 +41,28 @@ Block* GameMap::getBlockSafe(int x, int y)
 	}
 
 	return &mapData[x + y * width];
+}
+
+Block& GameMap::getBackgroundBlockUnSafe(int x, int y)
+{
+	permaAssertCommentDevelopement(backgroundMapData.size() == width * height, "Background map data not initialized");
+
+	permaAssertCommentDevelopement(x >= 0 &&
+		y >= 0 && x < width && y < height, "getBackgroundBlockUnSafe out of bounds error");
+
+	return backgroundMapData[x + y * width];
+}
+
+Block* GameMap::getBackgroundBlockSafe(int x, int y)
+{
+	permaAssertCommentDevelopement(backgroundMapData.size() == width * height, "Background map data not initialized");
+
+	if (x < 0 || y < 0 || x >= width || y >= height)
+	{
+		return nullptr;
+	}
+
+	return &backgroundMapData[x + y * width];
 }
 
 

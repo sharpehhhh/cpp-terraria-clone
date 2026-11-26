@@ -28,7 +28,7 @@ bool initGame()
 {
 	assetManager.loadAll();
 
-	gameData.gameMap.create(700, 500);
+	gameData.gameMap.create(50, 50);
 
 	/* fps test
 
@@ -145,15 +145,76 @@ bool updateGame()
 		for (int x = startXView; x <= endXView; ++x)
 		{
 			auto& block = gameData.gameMap.getBlockUnSafe(x, y);
-
-			if (block.type != Block::air)
+	
+#pragma region tree texture selection
+			if (block.type == Block::woodLog)
 			{
-				Rectangle textureUV;
-				textureUV.width = 32.0f;
-				textureUV.height = 32.0f;
-				textureUV.x = block.type * 32.0f;
-				textureUV.y = 0.0f;
+				int treeTextureX{ 0 };
 
+				// this just needs to check EVERY thing around it and decides what to do
+				// lowkey a tilemap would be better for this but idk how to do that rn
+			
+				// check for air 
+				if (gameData.gameMap.getBlockSafe(x, y - 1) == nullptr || gameData.gameMap.getBlockSafe(x, y - 1)->type == Block::air ||
+					gameData.gameMap.getBlockSafe(x, y + 1) == nullptr || gameData.gameMap.getBlockSafe(x, y + 1)->type == Block::air ||
+					gameData.gameMap.getBlockSafe(x - 1, y) == nullptr || gameData.gameMap.getBlockSafe(x, y - 1)->type == Block::air ||
+					gameData.gameMap.getBlockSafe(x + 1, y) == nullptr || gameData.gameMap.getBlockSafe(x, y - 1)->type == Block::air)
+				{
+					treeTextureX = 0;
+				}
+
+				if (gameData.gameMap.getBlockSafe(x, y + 1) == nullptr)
+				{
+					treeTextureX = 0;
+				}
+				else if (gameData.gameMap.getBlockSafe(x, y + 1)->type == Block::grassBlock || gameData.gameMap.getBlockSafe(x, y + 1)->type == Block::dirt)
+				{
+					treeTextureX = 7;
+
+					if (gameData.gameMap.getBlockSafe(x, y - 1)->type == Block::woodLog)
+					{
+						treeTextureX = 4;
+					} 
+				}
+
+				// if on log
+				else if (gameData.gameMap.getBlockSafe(x, y + 1)->type == Block::woodLog)
+				{
+					treeTextureX = 0;
+				}
+
+				// leaves check
+				if (gameData.gameMap.getBlockSafe(x - 1, y) == nullptr || gameData.gameMap.getBlockSafe(x + 1, y) == nullptr || gameData.gameMap.getBlockSafe(x, y - 1) == nullptr || gameData.gameMap.getBlockSafe(x, y + 1) == nullptr)
+				{
+					treeTextureX = 0;
+				}
+				else if (gameData.gameMap.getBlockSafe(x - 1, y)->type == Block::leaves && gameData.gameMap.getBlockSafe(x + 1, y)->type == Block::leaves && gameData.gameMap.getBlockSafe(x, y - 1)->type == Block::leaves)
+				{
+					treeTextureX = 5;
+				}
+				else if (gameData.gameMap.getBlockSafe(x - 1, y)->type == Block::leaves && gameData.gameMap.getBlockSafe(x + 1, y)->type == Block::leaves)
+				{
+					treeTextureX = 1;
+				}
+				else if (gameData.gameMap.getBlockSafe(x + 1, y)->type == Block::leaves)
+				{
+					treeTextureX = 2;
+				}
+				else if (gameData.gameMap.getBlockSafe(x - 1, y)->type == Block::leaves)
+				{
+					treeTextureX = 3;
+				}
+
+				DrawTexturePro(assetManager.treeTextures,
+					getTextureAtlas(treeTextureX, 0, 32, 32), // source
+					{ (float)x, (float)y, 1, 1 },	// destination						
+					{ 0, 0 },						// origin (coordinates)            
+					0.0f,						// rotation
+					WHITE);						// tint
+			}
+#pragma endregion
+			else if (block.type != Block::air)
+			{
 				DrawTexturePro(assetManager.textures, 
 					getTextureAtlas(block.type, 0, 32, 32), // source
 					{ (float)x, (float)y, 1, 1 },	// destination

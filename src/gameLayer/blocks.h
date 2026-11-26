@@ -64,5 +64,29 @@ struct Block
 		BLOCKS_COUNT,
 	};
 
+	enum
+	{
+		dirtWall = 0,
+		stoneWall,
+		woodWall,
+		sandStoneWall,
+		brickWall,
+		glassWall,
+		copperBlockWall,
+		silverBlockWall,
+		goldBlockWall,
+		snowWall,
+		sandWall,
+		stoneBricksWall,
+		rubyBlockWall,
+		heroglyphWall,
+		blueRubyWall,
+		plankedWall,
+		snowBrickWall,
+		boneBrickWall,
+
+		WALLS_COUNT,
+	};
+
 	std::uint16_t type{ 0 };
 };

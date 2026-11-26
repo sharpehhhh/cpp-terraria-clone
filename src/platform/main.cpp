@@ -14,7 +14,7 @@ int main()
 #endif
 
 	SetConfigFlags(FLAG_WINDOW_RESIZABLE);
-	InitWindow(800, 600, "Hello Raylib");
+	InitWindow(1280, 720, "Hello Raylib");
 	SetExitKey(KEY_NULL);
 	SetTargetFPS(500);
 	
