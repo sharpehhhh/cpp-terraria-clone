@@ -1,4 +1,5 @@
 #include "randomStuff.h"
+#include <cstdint>
 
 float getRandomFloat(std::ranlux24_base& rng, float min, float max)
 {

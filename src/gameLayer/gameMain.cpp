@@ -16,7 +16,6 @@ struct GameData
 	Camera2D camera{};
 
 	int selectedBlockType{ 0 };
-	int randomBlockTexture{ 0 };
 }gameData{};
 
 
@@ -26,23 +25,11 @@ namespace
 	AssetManager assetManager{};
 }
 
-
 bool initGame()
 {
 	assetManager.loadAll();
 
 	gameData.gameMap.create(50, 50);
-
-	/* fps test
-
-	for (int y = 0; y < gameData.gameMap.height; y++)
-	{
-		for (int x = 0; x < gameData.gameMap.width; x++)
-		{
-			gameData.gameMap.getBlockUnSafe(x, y).type = Block::stone;
-		}
-	} 
-	*/
 
 	// shitty world gen
 	for (int y = 0; y < gameData.gameMap.height; y++)
@@ -78,10 +65,7 @@ bool updateGame()
 {
 	float deltaTime{ GetFrameTime() };
 
-	if (deltaTime > 1.0f / 5)
-	{
-		deltaTime = 1 / 5.0f;
-	}
+	if (deltaTime > 1.0f / 5) { deltaTime = 1 / 5.0f; }
 
 	gameData.camera.offset = { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f };
 
@@ -120,15 +104,9 @@ bool updateGame()
 		auto b = gameData.gameMap.getBlockSafe(blockX, blockY);
 		auto bg = gameData.gameMap.getBackgroundBlockSafe(blockX, blockY);
 		
-		if (b)
-		{
-			*b = {};
-		}
+		if (b) { *b = {}; }
 
-		if (bg)
-		{
-			*bg = {};
-		}
+		if (bg) { *bg = {}; } 
 	}
 	else if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT))
 	{
@@ -137,7 +115,7 @@ bool updateGame()
 			if (auto bg = gameData.gameMap.getBackgroundBlockSafe(blockX, blockY))
 			{
 				bg->type = gameData.selectedBlockType;
-				gameData.randomBlockTexture = getRandomInt(rng, 0, 3);
+				bg->id = getRandomInt(rng, 0, 3);
 			}
 		}
 		else
@@ -145,8 +123,7 @@ bool updateGame()
 			if (auto b = gameData.gameMap.getBlockSafe(blockX, blockY))
 			{
 				b->type = gameData.selectedBlockType;
-				gameData.randomBlockTexture = getRandomInt(rng, 0, 3);
-				std::cout << gameData.randomBlockTexture;
+				b->id = getRandomInt(rng, 0, 3);
 			}
 		}
 	}
@@ -161,7 +138,6 @@ bool updateGame()
 	int startYView = (int)floorf(topLeftView.y - 1.0f);
 	int endYView = (int)ceilf(bottomRightView.y + 1.0f);
 
-
 	startXView = Clamp(startXView, 0, gameData.gameMap.width - 1);
 	endXView = Clamp(endXView, 0, gameData.gameMap.width - 1);
 
@@ -174,11 +150,12 @@ bool updateGame()
 		{
 			auto& block = gameData.gameMap.getBlockUnSafe(x, y);
 			auto& backgroundBlock = gameData.gameMap.getBackgroundBlockUnSafe(x, y);
-			
+			int variation = hashPosition(x, y) % 4;
+
 			if (backgroundBlock.type >= Block::dirtWall)
 			{
 				DrawTexturePro(assetManager.backgroundTextures, 
-					getTextureAtlas(backgroundBlock.type, 0, 32, 32), // source
+					getTextureAtlas(backgroundBlock.type, variation, 32, 32), // source
 					{ (float)x, (float)y, 1, 1 },	// destination
 					{0, 0},						// origin (coordinates)
 					0.0f,						// rotation
@@ -244,53 +221,33 @@ bool updateGame()
 				}
 
 				DrawTexturePro(assetManager.treeTextures,
-					getTextureAtlas(treeTextureX, 0, 32, 32), // source
+					getTextureAtlas(treeTextureX, variation, 32, 32), // source
 					{ (float)x, (float)y, 1, 1 },	// destination						
 					{ 0, 0 },						// origin (coordinates)            
 					0.0f,						// rotation
 					WHITE);						// tint
 			}
 #pragma endregion
-
 			else if (block.type != Block::air)
 			{
-				switch (gameData.randomBlockTexture) {
-
-					std::cout << gameData.randomBlockTexture;
-				case 0:
+				if (!block.id)
+				{
 					DrawTexturePro(assetManager.textures,
-						getTextureAtlas(block.type, 0, 32, 32), // source
+						getTextureAtlas(block.type, variation, 32, 32), // source
 						{ (float)x, (float)y, 1, 1 },	// destination
 						{ 0, 0 },						// origin (coordinates)
 						0.0f,						// rotation
 						WHITE);
-					break;
-				case 1:
+				}
+				else
+				{
 					DrawTexturePro(assetManager.textures,
-						getTextureAtlas(block.type, 1, 32, 32), // source
+						getTextureAtlas(block.type, block.id, 32, 32), // source
 						{ (float)x, (float)y, 1, 1 },	// destination
 						{ 0, 0 },						// origin (coordinates)
 						0.0f,						// rotation
 						WHITE);
-					break;
-				case 2:
-					DrawTexturePro(assetManager.textures,
-						getTextureAtlas(block.type, 2, 32, 32), // source
-						{ (float)x, (float)y, 1, 1 },	// destination
-						{ 0, 0 },						// origin (coordinates)
-						0.0f,						// rotation
-						WHITE);
-					break;
-				case 3:
-					DrawTexturePro(assetManager.textures,
-						getTextureAtlas(block.type, 3, 32, 32), // source
-						{ (float)x, (float)y, 1, 1 },	// destination
-						{ 0, 0 },						// origin (coordinates)
-						0.0f,						// rotation
-						WHITE);
-					break;
-
-				}					
+				}
 			}
 		}
 	}

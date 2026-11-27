@@ -83,4 +83,5 @@ struct Block
 	};
 
 	std::uint16_t type{ 0 };
+	std::uint16_t id{ 0 };
 };
